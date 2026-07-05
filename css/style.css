@@ -1687,13 +1687,13 @@ footer p {
 
 /* ========== SOCIAL PROOF ========== */
 .social-proof {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
+  text-align: center;
   margin-top: 16px;
   font-size: 0.85rem;
   color: var(--text-muted);
   font-weight: 500;
+  line-height: 1.6;
 }
 
 .social-proof svg {
