@@ -522,15 +522,11 @@ main section.topo{isolation:isolate}
 .acesso .menos::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
 .acesso .vista .menos{transform:rotate(-3deg);opacity:1}
 .acesso .vista .menos::after{animation:brilho 2.8s 2.4s infinite}
-.acesso .selo-g{display:block;width:210px;margin:34px auto 0;overflow:visible;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45));opacity:0;transform:scale(2.1) rotate(-28deg)}
-.acesso .selo-g.vista{animation:carimbo .7s cubic-bezier(.3,1.35,.45,1) .1s forwards}
-@keyframes carimbo{to{opacity:1;transform:none}}
+.acesso .selo-g{display:block;width:210px;margin:34px auto 0;overflow:visible;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45))}
 .acesso .selo-g .curvo{fill:#dcc07a;font:900 14.5px 'Source Sans 3',sans-serif;letter-spacing:.14em}
 .acesso .selo-g .sete{fill:#dcc07a;font:400 70px 'Instrument Serif',Georgia,serif}
 .acesso .selo-g .dias{fill:#fff;font:900 15px 'Source Sans 3',sans-serif;letter-spacing:.3em}
 .acesso .selo-g .garante{fill:#3d0810;font:900 20px 'Source Sans 3',sans-serif;letter-spacing:.22em}
-.acesso .selo-g.vista .lustro{animation:lustrar 3.4s 1s ease-in-out infinite}
-@keyframes lustrar{0%{transform:translateX(0) skewX(-18deg)}45%,100%{transform:translateX(420px) skewX(-18deg)}}
 .acesso .arena .garantia{margin-top:14px}
 .acesso .cenas article:has(.caixa-curso){padding-bottom:14px}
 .acesso .caixa-curso{margin:0 -6px;padding:18px 16px;border-radius:18px;background:linear-gradient(135deg,#7d1522,#3d0810);border:1px solid rgba(255,255,255,.28);text-align:center;box-shadow:0 10px 26px rgba(125,21,34,.80)}
@@ -553,7 +549,6 @@ main section.acesso{padding:44px 0 64px;overflow-x:clip}
 
 .acesso .acesso-miolo{padding-top:0;padding-bottom:0}
 .acesso .acesso-miolo>h2{color:transparent!important}
-@media(prefers-reduced-motion:reduce){.acesso .selo-g{opacity:1;transform:none}}
 /* tópicos na fonte do título; a caixa na letra normal (pedido do dono, 2026-12-22) */
 .acesso .c-passos span.t{font:400 1.45rem/1.15 'Instrument Serif',Georgia,serif;text-wrap:balance}
 
@@ -915,7 +910,6 @@ main>section:nth-of-type(12){contain-intrinsic-height:auto 1311px}
 <text class="garante"><textPath href="#fita-txt" startOffset="50%" text-anchor="middle">GARANTIA</textPath></text>
 <path id="fita-txt" d="M34 184 Q110 206 186 184" fill="none"/>
 </g>
-<g clip-path="url(#corte)"><rect class="lustro" x="-90" y="-20" width="46" height="270" fill="#fff" opacity=".45"/></g>
 </svg><p class="garantia"><strong>Garantia de 7 dias:</strong> se não quiser continuar, você recebe 100% do valor de volta.</p></div></div></div>
 </section>
 
