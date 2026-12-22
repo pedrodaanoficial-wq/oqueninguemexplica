@@ -331,6 +331,22 @@ main section.topo{isolation:isolate}
 .topo .video .barra .play::after{left:13px;top:10px;border-width:8px 0 8px 13px}
 .convite{color:#fff;text-align:left;font:700 .95rem/1.3 'Source Sans 3',system-ui,sans-serif}
 @media (min-width:900px){.luz{max-width:560px;margin-top:18px}}
+/* player do próprio site */
+.video video,.fala-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;background:#000}
+.topo .luz div.video.vsl{border-radius:23px}
+.luz .anel:has(div.vsl){border-radius:25px}
+.vsl video{opacity:0}
+.vsl.rodando video{opacity:1}
+.vsl .som{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;width:100%;padding:12px;border:0;background:rgba(15,42,68,.18);cursor:pointer;font:inherit}
+.vsl .pilula{display:flex;align-items:center;gap:12px;padding:9px 22px 9px 9px;border-radius:100px;background:rgba(15,42,68,.82);border:1px solid rgba(220,192,122,.8);box-shadow:0 12px 34px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vsl .alto{display:flex;align-items:center;justify-content:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:var(--ouro-metal);color:var(--azul);animation:chama-som 1.8s ease-out infinite}
+.vsl .alto svg{width:26px;height:26px}
+.vsl .convite strong{display:block;font-size:1.02rem}
+.vsl .convite small{display:block;font-size:.84rem;font-weight:600;color:#dcc07a}
+.vsl.pausado::after{content:"";position:absolute;left:50%;top:50%;margin:-22px 0 0 -14px;border-style:solid;border-width:22px 0 22px 34px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 4px 12px rgba(0,0,0,.7));pointer-events:none}
+.vsl.tocando video{cursor:pointer}
+@keyframes chama-som{0%{box-shadow:0 0 0 0 rgba(220,192,122,.7)}100%{box-shadow:0 0 0 14px rgba(220,192,122,0)}}
+@media(prefers-reduced-motion:reduce){.vsl .alto{animation:none}}
 
 .videos{padding-bottom:34px}
 .videos figure{position:relative;border-radius:26px}
@@ -780,10 +796,13 @@ main>section:nth-of-type(12){contain-intrinsic-height:auto 1311px}
     <p class="oque">Em 5 passos, você aprenderá em menos de 2&nbsp;horas o que costuma levar anos para ser aprendido.</p>
     <div class="luz">
       <div class="anel">
-    <button type="button" class="video" data-yt="RuEc-sZkHW0" aria-label="Assistir ao vídeo">
+    <div class="video vsl" data-video="video/vsl.mp4" data-previa="video/vsl-previa.mp4">
       <img src="img/capa-principal.webp" alt="" width="960" height="540" fetchpriority="high">
-      <span class="barra"><span class="play" aria-hidden="true"></span><span class="convite">Entenda o que trava você</span></span>
-    </button>
+      <video muted playsinline loop preload="none" disablepictureinpicture></video>
+      <button type="button" class="som" aria-label="Assistir ao vídeo com som">
+        <span class="pilula"><span class="alto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="convite"><strong>Entenda o que trava você</strong><small>Toque para ativar o som</small></span></span>
+      </button>
+    </div>
       </div>
     </div>
     <div class="acao"><a class="btn" data-checkout href="https://pay.kiwify.com.br/XDoryQb" aria-label="Quero meu acesso: de R$ 197,00 por R$ 47,00, só em janeiro"><span class="b-cima"><strong>Quero meu acesso</strong><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span><span class="b-baixo">de <s>R$&nbsp;197,00</s> por <b>R$&nbsp;47,00</b> só em janeiro</span></a></div>
@@ -993,30 +1012,89 @@ var FIM_OFERTA = new Date('2027-01-31T23:59:59-03:00').getTime();
     a.addEventListener('click', function () { if (window.fbq) fbq('track', 'InitiateCheckout'); });
   });
 
-  function esperar(caixa, f) {
-    var pronto = function () { caixa.classList.remove('carregando'); };
-    caixa.classList.add('carregando');
-    f.addEventListener('load', pronto);
-    setTimeout(pronto, 3000);
+  // Vídeos no próprio site: um toque só, sempre dentro da página
+  function marcar(nome, dados) { if (window.fbq) fbq('trackCustom', nome, dados || {}); }
+
+  function pararOutros(atual) {
+    document.querySelectorAll('video').forEach(function (v) { if (v !== atual && !v.muted) v.pause(); });
   }
 
-  // Vídeos: só carregam o YouTube quando a pessoa clica
+  function tocar(v) {
+    var p = v.play();
+    if (p) p.catch(function () {});
+  }
+
+  function criarDepoimento(caixa, id, rotulo, capa) {
+    var v = document.createElement('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('aria-label', rotulo);
+    if (capa) v.poster = capa;
+    v.src = 'video/' + id + '.mp4';
+    v.addEventListener('play', function () { pararOutros(v); });
+    caixa.appendChild(v);
+    return v;
+  }
+
+  // Vídeo principal: começa sozinho sem som; um toque volta ao início, com som
+  var vsl = document.querySelector('.vsl');
+  if (vsl) {
+    var filme = vsl.querySelector('video'), som = vsl.querySelector('.som'), ligado = false, marcos = {};
+    var previa = function () {
+      if (ligado) return;
+      filme.muted = true;
+      filme.src = vsl.dataset.previa;
+      tocar(filme);
+    };
+    filme.addEventListener('playing', function () { vsl.classList.add('rodando'); vsl.classList.remove('pausado'); });
+    // só depois que a página abriu, para não atrasar o carregamento
+    if (document.readyState === 'complete') previa(); else addEventListener('load', previa);
+
+    som.addEventListener('click', function () {
+      ligado = true;
+      filme.loop = false;
+      filme.muted = false;
+      filme.src = vsl.dataset.video;
+      tocar(filme);
+      som.remove();
+      vsl.classList.add('rodando', 'tocando');
+      pararOutros(filme);
+      marcar('VideoPlay', { video: 'vsl' });
+      marcar('VSL_SomLigado');
+    });
+    filme.addEventListener('click', function () {
+      if (!ligado) return;
+      if (filme.paused) { pararOutros(filme); tocar(filme); } else filme.pause();
+    });
+    filme.addEventListener('pause', function () { if (ligado && !filme.ended) vsl.classList.add('pausado'); });
+    // até onde a pessoa assistiu (aparece no Gerenciador de Eventos da Meta)
+    filme.addEventListener('timeupdate', function () {
+      if (!ligado) return;
+      var minuto = Math.min(3, Math.floor(filme.currentTime / 60));
+      for (var m = 1; m <= minuto; m++) if (!marcos[m]) { marcos[m] = true; marcar('VSL_Minuto' + m); }
+    });
+    filme.addEventListener('ended', function () { if (ligado) marcar('VSL_Fim'); });
+
+    // o trecho sem som descansa quando sai da tela
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        if (ligado || !filme.src) return;
+        if (e[0].isIntersecting) tocar(filme); else filme.pause();
+      }).observe(vsl);
+    }
+  }
+
+  // Depoimentos em cartão
   document.querySelectorAll('button[data-yt]').forEach(function (botao) {
     botao.addEventListener('click', function () {
-      if (window.fbq) fbq('trackCustom', 'VideoPlay', { video: botao.dataset.yt });
       var caixa = document.createElement('div');
       caixa.className = 'video';
-      var capas = botao.querySelectorAll('img');
-      if (capas.length) caixa.style.background = '#000 url("' + capas[capas.length - 1].src + '") center / cover';
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube.com/embed/' + botao.dataset.yt + '?autoplay=1&rel=0&playsinline=1';
-      f.title = botao.getAttribute('aria-label');
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      caixa.appendChild(f);
-      esperar(caixa, f);
+      var capa = botao.querySelector('img');
+      var v = criarDepoimento(caixa, botao.dataset.yt, botao.getAttribute('aria-label'), capa && capa.src);
       botao.replaceWith(caixa);
+      tocar(v);
+      marcar('VideoPlay', { video: botao.dataset.yt });
     });
   });
 
@@ -1025,25 +1103,19 @@ var FIM_OFERTA = new Date('2027-01-31T23:59:59-03:00').getTime();
   faces.forEach(function (botao) {
     botao.addEventListener('click', function () {
       var aberto = botao.getAttribute('aria-expanded') === 'true';
-      document.querySelectorAll('.fala-video').forEach(function (v) { v.remove(); });
+      document.querySelectorAll('.fala-video').forEach(function (x) { x.remove(); });
       faces.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
       if (aberto) return;
-      if (window.fbq) fbq('trackCustom', 'VideoPlay', { video: botao.dataset.fala });
       var caixa = document.createElement('div');
       caixa.className = 'fala-video';
-      var capa = document.querySelector('button[data-yt="' + botao.dataset.fala + '"] img');
-      if (capa) caixa.style.background = '#000 url("' + capa.src + '") center / cover';
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube.com/embed/' + botao.dataset.fala + '?autoplay=1&rel=0&playsinline=1';
-      f.title = botao.getAttribute('aria-label');
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
-      caixa.appendChild(f);
-      esperar(caixa, f);
+      var capa = document.querySelector('button[data-yt="' + botao.dataset.fala + '"] img')
+        || botao.querySelector('img');
+      var v = criarDepoimento(caixa, botao.dataset.fala, botao.getAttribute('aria-label'), capa && capa.src);
       botao.closest('figure').after(caixa);
       botao.setAttribute('aria-expanded', 'true');
+      tocar(v);
       caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      marcar('VideoPlay', { video: botao.dataset.fala });
     });
   });
 
